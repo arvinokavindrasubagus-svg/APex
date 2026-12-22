@@ -1,5 +1,7 @@
 # APex
 
+```html
+
 \<div align="center">
 
 \<h1>APex\</h1>
@@ -11,7 +13,7 @@
 \<img src="[https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-white?style=for-the-badge&labelColor=111111](https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-white?style=for-the-badge\&labelColor=111111)">
 
 \</div>
-
+```
 ---
 
 ## About
