@@ -1,19 +1,13 @@
 # APex
 
-```html
+\<div align="center">   \<h1>APex\</h1>   \<p>An advanced command-line environment and security toolkit.\</p>
 
-\<div align="center">
 
-\<h1>APex\</h1>
+\
 
-\<p>An advanced command-line environment and security toolkit.\</p>
-
-\<img src="[https://img.shields.io/badge/PLATFORM-WINDOWS-white?style=for-the-badge&labelColor=111111](https://img.shields.io/badge/PLATFORM-WINDOWS-white?style=for-the-badge\&labelColor=111111)">
-\<img src="[https://img.shields.io/badge/LANGUAGE-RUST-white?style=for-the-badge&labelColor=111111](https://img.shields.io/badge/LANGUAGE-RUST-white?style=for-the-badge\&labelColor=111111)">
-\<img src="[https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-white?style=for-the-badge&labelColor=111111](https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-white?style=for-the-badge\&labelColor=111111)">
 
 \</div>
-```
+
 ---
 
 ## About
@@ -22,39 +16,23 @@ APex is a command-line security and penetration-testing toolkit designed for use
 
 ## Features
 
-\<table> \<tr> \<td width="50%" valign="top">
-
-\<h3>APexShell\</h3>
-
-A dedicated command-line environment.
-
-\</td> \<td width="50%" valign="top">
-
-\<h3>Device Auditing\</h3>
-
-Inspect and assess connected devices.
-
-\</td> \</tr> \<tr> \<td colspan="2" valign="top">
-
-\<h3>Pentesting\</h3>
-
-Explicitly made for pentesting applications or operating systems.
-
-\</td>
-\</tr>
-\</table>
+| Feature             | Description                                                       |
+| ------------------- | ----------------------------------------------------------------- |
+| **APexShell**       | A dedicated command-line environment.                             |
+| **Device Auditing** | Inspect and assess connected devices.                             |
+| **Pentesting**      | Explicitly made for pentesting applications or operating systems. |
 
 ## Installation
 
-**WinGet**
+### WinGet
 
 ```powershell
 winget install Publisher.APex
 ```
 
-**GitHub Releases**
+### GitHub Releases
 
-\<a href="./releases">View available releases\</a>
+Visit the [Releases page](../../releases).
 
 ## Commands
 
@@ -81,12 +59,10 @@ Open an issue to discuss improvements.
 
 ## License
 
-See \<a href="./LICENSE">LICENSE\</a> for licensing information.
+See [LICENSE](LICENSE) for licensing information.
 
 ---
 
 \<div align="center">
-
-\<h3>APex\</h3>
-
+&#x20; \<h3>APex\</h3>
 \</div>
