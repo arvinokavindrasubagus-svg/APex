@@ -19,21 +19,12 @@ APex is a command-line security and penetration-testing toolkit designed for use
 ### WinGet
 
 ```powershell
-winget install Publisher.APex
+winget install APex.Shell
 ```
 
 ### GitHub Releases
 
 Visit the [Releases page](../../releases).
-
-## Commands
-
-```powershell
-APex --help
-APex --version
-```
-
-Explore the built-in help system for available commands.
 
 ## Security
 
