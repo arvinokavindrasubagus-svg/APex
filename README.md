@@ -1,14 +1,6 @@
 # APex
 
-\<div align="center">   \<h1>APex\</h1>   \<p>An advanced command-line environment and security toolkit.\</p>
-
-
-\
-
-
-\</div>
-
----
+An advanced command-line environment and security toolkit.
 
 ## About
 
@@ -63,6 +55,4 @@ See [LICENSE](LICENSE) for licensing information.
 
 ---
 
-\<div align="center">
-&#x20; \<h3>APex\</h3>
-\</div>
+### APex
