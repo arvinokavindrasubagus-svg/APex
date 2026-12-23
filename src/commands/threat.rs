@@ -801,6 +801,20 @@ fn file_attributes(_meta: &fs::Metadata) -> u32 {
     0
 }
 
+
+
+fn entry_attributes(name: &std::ffi::OsStr, meta: &fs::Metadata) -> u32 {
+    let attrs = file_attributes(meta);
+    #[cfg(unix)]
+    {
+        if name.to_string_lossy().starts_with('.') {
+            return attrs | FILE_ATTRIBUTE_HIDDEN;
+        }
+    }
+    let _ = name;
+    attrs
+}
+
 const FILE_ATTRIBUTE_HIDDEN: u32 = 0x2;
 const FILE_ATTRIBUTE_SYSTEM: u32 = 0x4;
 const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
@@ -823,7 +837,7 @@ fn c_hiddenscan(shell: &mut Shell, args: &[String]) -> Result<(), String> {
             visited += 1;
             let path = entry.path();
             let Ok(meta) = fs::symlink_metadata(&path) else { continue };
-            let attrs = file_attributes(&meta);
+            let attrs = entry_attributes(&entry.file_name(), &meta);
             let is_dir = meta.is_dir();
             let is_reparse = attrs & FILE_ATTRIBUTE_REPARSE_POINT != 0;
             if attrs & (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM) != 0 {
@@ -954,6 +968,15 @@ fn c_startupfolders(_s: &mut Shell, _a: &[String]) -> Result<(), String> {
     if let Ok(programdata) = std::env::var("ProgramData") {
         dirs.push(("Common Startup".into(), PathBuf::from(programdata).join(r"Microsoft\Windows\Start Menu\Programs\StartUp")));
     }
+    #[cfg(unix)]
+    {
+        if let Ok(home) = std::env::var("HOME") {
+            if !home.is_empty() {
+                dirs.push(("User Autostart".into(), PathBuf::from(&home).join(".config").join("autostart")));
+            }
+        }
+        dirs.push(("System Autostart".into(), PathBuf::from("/etc/xdg/autostart")));
+    }
     let mut total = 0usize;
     for (label, dir) in &dirs {
         println!("{}: {}", label, dir.display());
@@ -999,7 +1022,7 @@ fn c_tempfiles(_s: &mut Shell, args: &[String]) -> Result<(), String> {
     let days: u64 = flag_value(args, "--days").and_then(|v| v.parse().ok()).unwrap_or(14);
     let cutoff = SystemTime::now() - std::time::Duration::from_secs(days * 86400);
     let mut dirs: Vec<PathBuf> = Vec::new();
-    for key in ["TEMP", "TMP"] {
+    for key in ["TEMP", "TMP", "TMPDIR"] {
         if let Ok(v) = std::env::var(key) {
             if !v.is_empty() {
                 dirs.push(PathBuf::from(v));

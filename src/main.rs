@@ -1,6 +1,10 @@
 #![allow(dead_code)]
 
 mod commands;
+#[cfg(windows)]
+mod console;
+#[cfg(not(windows))]
+#[path = "console_unix.rs"]
 mod console;
 mod convert;
 mod crypto;

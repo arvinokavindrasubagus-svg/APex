@@ -31,7 +31,7 @@ Not accepted:
 
 ## Ground rules
 
-- Rust edition 2024, Windows-only, no external crates.
+- Rust edition 2024, Windows-first with `cfg` fallbacks for Linux, no external crates.
 - No comments in source files. Keep code clear through naming and structure, and explain behavior in documentation instead.
 - Do not add metadata that identifies a contributor's machine, username, email, or build path to source files, binaries, or docs.
 - Keep the prompt frame: `┌───<cwd>───┤`, `├<input>`, `╰── v0.0.1 ──┤`.

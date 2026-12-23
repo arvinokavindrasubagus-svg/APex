@@ -56,7 +56,7 @@ fn c_whoami(shell: &mut Shell, _a: &[String]) -> Result<(), String> {
     println!("OS admin: {}", crate::elevate::is_elevated());
     println!("CWD: {}", shell.cwd.display());
     println!("Process: {} (pid {})", std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "APex".into()), std::process::id());
-    println!("OS user: {}", std::env::var("USERNAME").unwrap_or_default());
+    println!("OS user: {}", util::os_user());
     Ok(())
 }
 

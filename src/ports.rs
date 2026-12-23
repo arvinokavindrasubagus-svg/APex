@@ -5,7 +5,6 @@ use std::io::{self, Read, Write};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
-use std::os::windows::process::CommandExt;
 use std::time::{Duration, Instant};
 
 use crate::commands::cmd;
@@ -416,13 +415,21 @@ fn handle_connection(shell: &mut Shell, stream: &mut TcpStream, peer: SocketAddr
         KIND_COMMAND => {
             let command = String::from_utf8_lossy(&payload).to_string();
             println!("Command from {}: {}", peer, command);
-            let out = Command::new("cmd")
-                .args(["/C", &command])
-                .stdin(Stdio::null())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::piped())
-                .creation_flags(util::CREATE_NO_WINDOW)
-                .output();
+            #[cfg(windows)]
+            let mut child = {
+                let mut c = Command::new("cmd");
+                c.args(["/C", &command]);
+                c
+            };
+            #[cfg(not(windows))]
+            let mut child = {
+                let mut c = Command::new("sh");
+                c.args(["-c", &command]);
+                c
+            };
+            child.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+            util::hide_window(&mut child);
+            let out = child.output();
             let text = match out {
                 Ok(o) => {
                     let mut t = String::from_utf8_lossy(&o.stdout).into_owned();

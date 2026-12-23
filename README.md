@@ -1,6 +1,6 @@
 # APex
 
-**The APex of shells** — a focused Windows command-line environment for authorized security testing, diagnostics, and system intelligence. One native binary, one prompt, 224 registered commands across 19 modules, and zero external crates.
+**The APex of shells** — a focused command-line environment for authorized security testing, diagnostics, and system intelligence. One native binary, one prompt, 224 registered commands across 19 modules, and zero external crates. Built for Windows, with a Linux port.
 
 APex is open source under the [MIT License](LICENSE).
 
@@ -24,16 +24,16 @@ APex is open source under the [MIT License](LICENSE).
 
 ## What is APex?
 
-APex is a self-contained shell and toolkit for Windows 10 and Windows 11 (x64). It combines an interactive console prompt with a registry of small, focused commands for inspecting a Windows host, auditing configuration, and validating systems you own or are authorized to assess.
+APex is a self-contained shell and toolkit for Windows 10 and Windows 11 (x64), and it also builds and runs on Linux. It combines an interactive console prompt with a registry of small, focused commands for inspecting a host, auditing configuration, and validating systems you own or are authorized to assess.
 
 Highlights:
 
-- **Native Windows executable** written in Rust (edition 2024) with no runtime and no third-party crates.
+- **Native executable** written in Rust (edition 2024) with no runtime and no third-party crates.
 - **A real prompt** with a framed editor, multi-line input, cursor editing, command history, aliases, and typo suggestions.
 - **224 registered commands** grouped into 19 modules, from `sysinfo` and `devreport` to `authscan` and `remotehost`.
 - **Local-first state** stored as plain JSON and logs in a data directory you choose.
-- **Explicit access levels** (`user`, `admin`, `kernel`) and UAC-aware relaunch for elevated sessions.
-- **Two builds from one binary**: a per-user installer and a portable executable.
+- **Explicit access levels** (`user`, `admin`, `kernel`) and UAC-aware relaunch for elevated sessions on Windows.
+- **Two Windows builds from one binary**: a per-user installer and a portable executable, plus a Debian package for Linux.
 
 APex is a diagnostic and assessment tool. It does not create payloads, steal credentials, or scan the public internet. See [Scope and authorized use](#scope-and-authorized-use).
 
@@ -41,10 +41,14 @@ APex is a diagnostic and assessment tool. It does not create payloads, steal cre
 
 | Item | Requirement |
 | --- | --- |
-| Operating system | Windows 10 or Windows 11, x64 |
-| PowerShell | Windows PowerShell 5.1 on `PATH` for audits that call built-in cmdlets |
+| Operating system | Windows 10 or Windows 11 (x64) for full functionality; Linux for the port |
+| PowerShell | Windows PowerShell 5.1 on `PATH` for Windows audits that call built-in cmdlets |
 | Privileges | Standard user for most commands; administrator rights for protected checks |
-| Build tools | Rust stable with edition 2024 support and the MSVC linker (source builds only) |
+| Build tools | Rust stable with edition 2024 support, plus the MSVC linker on Windows or gcc/clang on Linux (source builds only) |
+
+On Linux, the shell and all commands implemented in Rust work. Windows-dependent
+commands (PowerShell, registry, WMI, Win32 console) print `This command requires
+Windows.` See [docs/LINUX.md](docs/LINUX.md) for the full list.
 
 ## Install
 
@@ -54,8 +58,8 @@ Download the latest builds from the [Releases page](https://github.com/arvinokav
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `APexSetup.exe` | 3,159,040 bytes | `667454bf2080b0ce411bd148c4b89b6d20926d27b3c83a41fac7b2a90f0f0e9d` |
-| `APexPortable.exe` | 2,865,152 bytes | `9c3dc1c3ca89602e990bef5f4e4c79a45b910ef60719cf89094998567af0be81` |
+| `APexSetup.exe` | 3,147,264 bytes | `b6b05c31785b6780a7294f2eb925c5474ca4b51c266d7381961ece7ab3b94ea3` |
+| `APexPortable.exe` | 2,853,376 bytes | `a312d376b2edafa9ea87a976757dacf4c7c746a4bb15495a3f3f9a40f28829f3` |
 
 Verify a download before running it:
 
@@ -67,6 +71,34 @@ Get-FileHash .\APexSetup.exe -Algorithm SHA256
 
 **Portable** — `APexPortable.exe` keeps its data in an `APexData` folder next to the executable when that folder is writable. When it is not, it falls back to the standard data directory.
 
+### Linux (Debian package)
+
+The Linux build is packaged as `APexShell_0.0.1_amd64.deb`:
+
+| File | Size | SHA-256 |
+| --- | --- | --- |
+| `APexShell_0.0.1_amd64.deb` | 1,126,060 bytes | `4a0cc2f15411a52a0fc6288d8e9c7c98cedc0d98a48ab03dd52788954ca363f4` |
+
+Add the APex apt repository and install it:
+
+```bash
+sudo tee /etc/apt/sources.list.d/apex.sources >/dev/null <<'EOF'
+deb [trusted=yes] file:/path/to/apt-repo ./
+EOF
+sudo apt update
+sudo apt install apexshell
+```
+
+apt package names are lower case, so the package is `apexshell` (`apt install APexShell` does not resolve). You can also install the file directly with `sudo apt install ./APexShell_0.0.1_amd64.deb`. The package installs `/usr/bin/APex` (with an `/usr/bin/apex` symlink) and removes cleanly with `sudo apt remove apexshell`.
+
+To build the package and the repository from source:
+
+```bash
+scripts/build-linux.sh
+```
+
+See [docs/LINUX.md](docs/LINUX.md) for Linux support details.
+
 ### From source
 
 ```powershell
@@ -75,7 +107,7 @@ cargo build --release
 .\target\release\APex.exe
 ```
 
-See [docs/BUILDING.md](docs/BUILDING.md) for the installer build, path remapping, and release packaging.
+On Linux use `./target/release/APex`. See [docs/BUILDING.md](docs/BUILDING.md) for the installer build, path remapping, and release packaging.
 
 ## Quick start
 
@@ -268,6 +300,7 @@ See [docs/BUILDING.md](docs/BUILDING.md) for prerequisite details, path remappin
 | --- | --- |
 | [docs/index.md](docs/index.md) | Documentation map and project at a glance |
 | [docs/getting-started.md](docs/getting-started.md) | Install, verify, sign in, prompt, access levels, elevation, data directory |
+| [docs/LINUX.md](docs/LINUX.md) | Linux support, apt repository and Debian package, what works and what does not |
 | [docs/COMMANDS.md](docs/COMMANDS.md) | All 224 commands by module with descriptions and access levels |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Source layout, command registry, shell loop, state, elevation, remote support, tests |
 | [docs/SECURITY.md](docs/SECURITY.md) | Authorized-use boundary, safety design, privacy, reporting |

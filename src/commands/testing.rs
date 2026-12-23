@@ -1714,48 +1714,66 @@ fn c_compatcheck(_s: &mut Shell, _a: &[String]) -> Result<(), String> {
     println!("-------------------");
     if cfg!(windows) {
         pass_check!("platform", format!("Windows ({})", std::env::consts::OS));
+    } else if cfg!(unix) {
+        pass_check!(
+            "platform",
+            format!("{} (Linux port; Windows-only commands are disabled)", std::env::consts::OS)
+        );
     } else {
-        fail_check!("platform", format!("{} is not a supported Windows host", std::env::consts::OS));
+        fail_check!("platform", format!("{} is not a supported host", std::env::consts::OS));
     }
     match std::env::consts::ARCH {
         "x86_64" | "aarch64" | "x86" => pass_check!("architecture", std::env::consts::ARCH),
         other => warn_check!("architecture", format!("{} (untested architecture)", other)),
     }
-    let script = r##"
+    if cfg!(windows) {
+        let script = r##"
 $os = Get-CimInstance Win32_OperatingSystem
 "CAPTION=" + $os.Caption
 "BUILD=" + $os.BuildNumber
 "PSVER=" + $PSVersionTable.PSVersion.ToString()
 "##;
-    match util::powershell(script) {
-        Ok(out) => {
-            let mut map: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
-            for line in out.lines() {
-                if let Some((k, v)) = line.split_once('=') {
-                    map.insert(k.trim().to_string(), v.trim().to_string());
+        match util::powershell(script) {
+            Ok(out) => {
+                let mut map: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
+                for line in out.lines() {
+                    if let Some((k, v)) = line.split_once('=') {
+                        map.insert(k.trim().to_string(), v.trim().to_string());
+                    }
+                }
+                let caption = map.get("CAPTION").cloned().unwrap_or_else(|| "Windows".into());
+                let build: Option<u32> = map.get("BUILD").and_then(|v| v.parse().ok());
+                match build {
+                    Some(b) if b >= 14393 => pass_check!("operating system", format!("{} (build {})", caption, b)),
+                    Some(b) => warn_check!("operating system", format!("{} (build {}; Windows 10/Server 2016+ build 14393 recommended)", caption, b)),
+                    None => warn_check!("operating system", format!("{} (build unknown)", caption)),
+                }
+                let psver = map.get("PSVER").cloned().unwrap_or_default();
+                let parts: Vec<u32> = psver.split('.').filter_map(|p| p.parse().ok()).collect();
+                let ps_ok = parts.first().copied().unwrap_or(0) > 5
+                    || (parts.first().copied().unwrap_or(0) == 5 && parts.get(1).copied().unwrap_or(0) >= 1);
+                if ps_ok {
+                    pass_check!("powershell version", format!("{}", psver));
+                } else {
+                    warn_check!("powershell version", format!("{} (5.1 or newer recommended)", if psver.is_empty() { "unknown".to_string() } else { psver }));
                 }
             }
-            let caption = map.get("CAPTION").cloned().unwrap_or_else(|| "Windows".into());
-            let build: Option<u32> = map.get("BUILD").and_then(|v| v.parse().ok());
-            match build {
-                Some(b) if b >= 14393 => pass_check!("operating system", format!("{} (build {})", caption, b)),
-                Some(b) => warn_check!("operating system", format!("{} (build {}; Windows 10/Server 2016+ build 14393 recommended)", caption, b)),
-                None => warn_check!("operating system", format!("{} (build unknown)", caption)),
-            }
-            let psver = map.get("PSVER").cloned().unwrap_or_default();
-            let parts: Vec<u32> = psver.split('.').filter_map(|p| p.parse().ok()).collect();
-            let ps_ok = parts.first().copied().unwrap_or(0) > 5
-                || (parts.first().copied().unwrap_or(0) == 5 && parts.get(1).copied().unwrap_or(0) >= 1);
-            if ps_ok {
-                pass_check!("powershell version", format!("{}", psver));
-            } else {
-                warn_check!("powershell version", format!("{} (5.1 or newer recommended)", if psver.is_empty() { "unknown".to_string() } else { psver }));
+            Err(e) => {
+                fail_check!("operating system", format!("unable to query Windows version: {}", e));
+                fail_check!("powershell version", "unavailable");
             }
         }
-        Err(e) => {
-            fail_check!("operating system", format!("unable to query Windows version: {}", e));
-            fail_check!("powershell version", "unavailable");
-        }
+    } else {
+        let os_name = fs::read_to_string("/etc/os-release")
+            .ok()
+            .and_then(|text| {
+                text.lines()
+                    .find(|line| line.starts_with("PRETTY_NAME="))
+                    .map(|line| line["PRETTY_NAME=".len()..].trim_matches('"').to_string())
+            })
+            .unwrap_or_else(|| std::env::consts::OS.to_string());
+        pass_check!("operating system", os_name);
+        pass_check!("powershell version", "not required on this platform");
     }
     let reg = crate::commands::registry();
     if reg.len() >= 100 {

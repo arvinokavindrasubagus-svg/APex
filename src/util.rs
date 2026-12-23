@@ -3,6 +3,7 @@
 use std::fs::{self, OpenOptions};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
+#[cfg(windows)]
 use std::os::windows::process::CommandExt;
 use std::process::{Command, Output, Stdio};
 use std::sync::OnceLock;
@@ -22,6 +23,13 @@ pub fn set_data_dir_override(path: PathBuf) {
 
 pub fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")
+}
+
+
+pub fn os_user() -> String {
+    std::env::var("USERNAME")
+        .or_else(|_| std::env::var("USER"))
+        .unwrap_or_default()
 }
 
 
@@ -53,6 +61,19 @@ pub fn data_dir() -> PathBuf {
     if let Some(local) = std::env::var_os("LOCALAPPDATA") {
         if !local.is_empty() {
             return PathBuf::from(local).join("APex");
+        }
+    }
+    #[cfg(unix)]
+    {
+        if let Some(xdg) = std::env::var_os("XDG_DATA_HOME") {
+            if !xdg.is_empty() {
+                return PathBuf::from(xdg).join("APex");
+            }
+        }
+        if let Some(home) = std::env::var_os("HOME") {
+            if !home.is_empty() {
+                return PathBuf::from(home).join(".local").join("share").join("APex");
+            }
         }
     }
     std::env::temp_dir().join("APex")
@@ -345,15 +366,24 @@ impl ToolOutput {
 }
 
 pub fn capture(program: &str, args: &[&str]) -> Result<Output, String> {
-    Command::new(program)
-        .args(args)
+    let mut cmd = Command::new(program);
+    cmd.args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .creation_flags(CREATE_NO_WINDOW)
-        .output()
+        .stderr(Stdio::piped());
+    hide_window(&mut cmd);
+    cmd.output()
         .map_err(|e| format!("Failed to start '{}': {}", program, e))
 }
+
+
+#[cfg(windows)]
+pub fn hide_window(cmd: &mut Command) {
+    cmd.creation_flags(CREATE_NO_WINDOW);
+}
+
+#[cfg(not(windows))]
+pub fn hide_window(_cmd: &mut Command) {}
 
 pub fn run_tool(program: &str, args: &[&str]) -> Result<ToolOutput, String> {
     let out = capture(program, args)?;
@@ -386,6 +416,9 @@ pub fn ps_quote(s: &str) -> String {
 
 
 pub fn powershell(script: &str) -> Result<String, String> {
+    if !cfg!(windows) {
+        return Err("This command requires Windows.".to_string());
+    }
     let full = format!(
         "$ErrorActionPreference = 'Continue'\n[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\n{}",
         script

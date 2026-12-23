@@ -5,8 +5,10 @@
 
 
 
-use std::ffi::c_void;
 use std::io::{self, BufRead, BufReader, Read, Write};
+#[cfg(windows)]
+use std::ffi::c_void;
+#[cfg(windows)]
 use std::mem::MaybeUninit;
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::time::{Duration, Instant};
@@ -24,6 +26,7 @@ const MAX_SECONDS: u64 = 1800;
 const FRAME_INTERVAL_MS: u64 = 250;
 const KEEPALIVE_SECS: u64 = 5;
 
+#[cfg(windows)]
 type Handle = *mut c_void;
 
 const STD_INPUT_HANDLE: u32 = 0xFFFF_FFF6;
@@ -92,6 +95,7 @@ struct InputRecord {
     event: EventUnion,
 }
 
+#[cfg(windows)]
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn GetStdHandle(std_handle: u32) -> Handle;
@@ -601,6 +605,7 @@ fn parse_frame_header(header: &str) -> Result<(usize, usize, usize, usize, usize
     Ok((cursor_row, cursor_col, width, height, length))
 }
 
+#[cfg(windows)]
 fn capture_frame() -> Option<ScreenFrame> {
     unsafe {
         let output = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -647,6 +652,12 @@ fn capture_frame() -> Option<ScreenFrame> {
     }
 }
 
+#[cfg(not(windows))]
+fn capture_frame() -> Option<ScreenFrame> {
+    None
+}
+
+#[cfg(windows)]
 fn draw_frame(frame: &ScreenFrame) {
     unsafe {
         let output = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -683,6 +694,10 @@ fn draw_frame(frame: &ScreenFrame) {
     }
 }
 
+#[cfg(not(windows))]
+fn draw_frame(_frame: &ScreenFrame) {}
+
+#[cfg(windows)]
 fn write_row(output: Handle, row: i16, text: &str, width: usize) {
     let mut line: String = text.chars().take(width).collect();
     let length = line.chars().count();
@@ -702,6 +717,7 @@ fn write_row(output: Handle, row: i16, text: &str, width: usize) {
     }
 }
 
+#[cfg(windows)]
 fn clear_screen() {
     unsafe {
         let output = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -736,6 +752,10 @@ fn clear_screen() {
     }
 }
 
+#[cfg(not(windows))]
+fn clear_screen() {}
+
+#[cfg(windows)]
 fn escape_pressed() -> bool {
     unsafe {
         let input = GetStdHandle(STD_INPUT_HANDLE);
@@ -786,11 +806,18 @@ fn escape_pressed() -> bool {
     }
 }
 
+#[cfg(not(windows))]
+fn escape_pressed() -> bool {
+    false
+}
+
+#[cfg(windows)]
 struct InputModeGuard {
     input: Handle,
     original: u32,
 }
 
+#[cfg(windows)]
 impl InputModeGuard {
     fn enable() -> Option<InputModeGuard> {
         unsafe {
@@ -819,6 +846,7 @@ impl InputModeGuard {
     }
 }
 
+#[cfg(windows)]
 impl Drop for InputModeGuard {
     fn drop(&mut self) {
         unsafe {
@@ -827,6 +855,17 @@ impl Drop for InputModeGuard {
     }
 }
 
+#[cfg(not(windows))]
+struct InputModeGuard;
+
+#[cfg(not(windows))]
+impl InputModeGuard {
+    fn enable() -> Option<InputModeGuard> {
+        None
+    }
+}
+
+#[cfg(windows)]
 fn valid_handle(handle: Handle) -> bool {
     !handle.is_null() && handle as isize != -1
 }

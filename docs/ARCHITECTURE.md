@@ -9,6 +9,7 @@ src/
 ├── main.rs          entry point, CLI flags, sign-in menu, elevation hook, session loop
 ├── shell.rs         Shell state, registry types, tokenizer, dispatch, prompt frame
 ├── console.rs       Win32 console bindings and key decoding for the frame editor
+├── console_unix.rs  line-input fallback for Linux (no raw console editor)
 ├── state.rs         users, configuration, sessions, locks, history
 ├── crypto.rs        SHA-256, SHA-1, MD5, base64, random values, password hashing
 ├── json.rs          JSON parser and writer
@@ -162,6 +163,19 @@ When APex relaunches elevated it:
 3. The elevated process claims the token once (deleting the file immediately) and discards expired or old tokens.
 
 Passwords are never placed on the command line. If the user cancels UAC, the unclaimed token is discarded and the current process continues without elevation.
+
+## Platform port
+
+APex targets Windows and keeps a Linux port of the same crate:
+
+- `main.rs` selects `console.rs` on Windows and `console_unix.rs` on other platforms. The Unix console always returns `None`, so `shell::read_command` uses the line-based prompt.
+- `util::capture` applies `CREATE_NO_WINDOW` only on Windows (`util::hide_window`).
+- `util::powershell` returns `This command requires Windows.` on non-Windows targets, so every Windows audit fails with one clear message instead of a missing-program error.
+- `elevate.rs` keeps the handoff-token logic cross-platform and substitutes no-op window functions on Unix; `is_elevated` reads the effective UID from `/proc/self/status` on Linux.
+- `ports.rs` runs `cmd /C` on Windows and `sh -c` on Unix for the Fire command channel.
+- `build.rs` skips the Win32 icon resource unless the target OS is Windows.
+
+Packaging lives in `packaging/`: `build-deb.py` writes `APexShell_0.0.1_amd64.deb` and `make-apt-repo.py` writes a flat apt repository. See [LINUX.md](LINUX.md).
 
 ## remotehost
 

@@ -108,6 +108,9 @@ fn build_res(ico: &[u8]) -> Result<Vec<u8>, String> {
 }
 
 fn main() {
+    if env::var("CARGO_CFG_TARGET_OS").map(|os| os != "windows").unwrap_or(false) {
+        return;
+    }
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     
     

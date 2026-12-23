@@ -7,6 +7,7 @@ APex v0.0.1 registers **224 commands** across **19 modules**. This reference is 
 - **Command** is the name you type at the APex prompt.
 - **Description** is the short summary shown by `help` and `commands`.
 - **Access** is the minimum APex access level: `user` or `admin`. Commands marked `admin` check or change protected configuration and work best from an elevated session.
+- **Platform**: the registry is the same on Windows and Linux. On Linux, commands that depend on Windows PowerShell, WMI, the registry, or Win32 console APIs print `This command requires Windows.` See [LINUX.md](LINUX.md).
 
 Useful discovery commands:
 

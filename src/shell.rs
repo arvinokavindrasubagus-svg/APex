@@ -539,9 +539,9 @@ mod tests {
 
     #[test]
     fn frame_empty_prompt_is_complete() {
-        let f = frame(r"D:\APex", &[""], 0, 0, 80);
+        let f = frame(r"C:\APex", &[""], 0, 0, 80);
         assert_eq!(f.rows.len(), 3);
-        assert_eq!(f.rows[0], "┌───D:\\APex───┤");
+        assert_eq!(f.rows[0], "┌───C:\\APex───┤");
         assert_eq!(f.rows[1], "├");
         assert!(f.rows[2].starts_with('╰') && f.rows[2].ends_with('┤'));
         assert!(f.rows[2].contains("v0.0.1"));
@@ -550,7 +550,7 @@ mod tests {
 
     #[test]
     fn frame_typing_moves_cursor_after_text() {
-        let f = frame(r"D:\APex", &["pwd"], 0, 3, 80);
+        let f = frame(r"C:\APex", &["pwd"], 0, 3, 80);
         assert_eq!(f.rows[1], "├pwd");
         assert_eq!(f.rows[2], prompt_bottom());
         assert_eq!((f.cursor_row, f.cursor_col), (1, 4));
@@ -573,7 +573,7 @@ mod tests {
     fn frame_wraps_long_input_in_place() {
         
         let text = "abcdefghijklmnopqrstuvwxyz012345"; 
-        let f = frame(r"D:\APex", &[text], 0, 32, 20);
+        let f = frame(r"C:\APex", &[text], 0, 32, 20);
         assert_eq!(f.rows.len(), 4); 
         assert_eq!(f.rows[1], "├abcdefghijklmnopqr");
         assert_eq!(f.rows[2], "│stuvwxyz012345");
@@ -583,8 +583,8 @@ mod tests {
 
     #[test]
     fn frame_multiline_keeps_bottom_border_below_input() {
-        let f = frame(r"D:\APex", &["echo hi", "second line"], 1, 11, 80);
-        assert_eq!(f.rows[0], "┌───D:\\APex───┤");
+        let f = frame(r"C:\APex", &["echo hi", "second line"], 1, 11, 80);
+        assert_eq!(f.rows[0], "┌───C:\\APex───┤");
         assert_eq!(f.rows[1], "├echo hi");
         assert_eq!(f.rows[2], "├second line");
         assert_eq!(f.rows[3], prompt_bottom());
@@ -595,13 +595,13 @@ mod tests {
     #[test]
     fn frame_three_input_lines_use_single_frame() {
         let f = frame(
-            r"D:\APex",
+            r"C:\APex",
             &["Test", "Multi lines command", "even more multi lines command"],
             2,
             28,
             80,
         );
-        assert_eq!(f.rows[0], "┌───D:\\APex───┤");
+        assert_eq!(f.rows[0], "┌───C:\\APex───┤");
         assert_eq!(f.rows[1], "├Test");
         assert_eq!(f.rows[2], "├Multi lines command");
         assert_eq!(f.rows[3], "├even more multi lines command");
@@ -632,7 +632,7 @@ mod tests {
         }
         buf.col = buf.lines[buf.row].len();
         let f = build_frame(
-            std::path::Path::new(r"D:\APex"),
+            std::path::Path::new(r"C:\APex"),
             &buf.lines,
             buf.row,
             buf.col,
@@ -641,7 +641,7 @@ mod tests {
         assert_eq!(
             f.rows,
             vec![
-                "┌───D:\\APex───┤".to_string(),
+                "┌───C:\\APex───┤".to_string(),
                 "├Test".to_string(),
                 "├Multi lines command".to_string(),
                 "├even more multi lines command".to_string(),

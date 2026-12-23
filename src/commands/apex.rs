@@ -972,8 +972,15 @@ pub fn c_selftest(_shell: &mut Shell, _args: &[String]) -> Result<(), String> {
     let blocked_ok = ["sudo", "su", "runas", "elevate", "doas"].iter().all(|n| lookup(n).is_none());
     check("no privilege escalation verbs", blocked_ok, "sudo/su/runas/elevate/doas not registered");
 
-    let ps_ok = util::powershell("'ok'").map(|s| s.trim() == "ok").unwrap_or(false);
-    check("powershell available", ps_ok, "EncodedCommand execution");
+    let (ps_ok, ps_detail) = if cfg!(windows) {
+        (
+            util::powershell("'ok'").map(|s| s.trim() == "ok").unwrap_or(false),
+            "EncodedCommand execution",
+        )
+    } else {
+        (true, "not required on this platform")
+    };
+    check("powershell available", ps_ok, ps_detail);
 
     println!();
     println!("Selftest: {} passed, {} failed.", passed, failed);

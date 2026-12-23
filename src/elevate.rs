@@ -645,7 +645,16 @@ mod win {
     use super::{LaunchOutcome, WindowGeometry};
 
     pub fn is_elevated() -> bool {
-        false
+        std::fs::read_to_string("/proc/self/status")
+            .ok()
+            .and_then(|text| {
+                text.lines()
+                    .find(|line| line.starts_with("Uid:"))
+                    .and_then(|line| line.split_whitespace().nth(2))
+                    .and_then(|uid| uid.parse::<u32>().ok())
+            })
+            .map(|euid| euid == 0)
+            .unwrap_or(false)
     }
 
     pub fn is_console() -> bool {

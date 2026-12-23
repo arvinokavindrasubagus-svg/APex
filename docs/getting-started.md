@@ -15,8 +15,9 @@ Get the latest files from the [Releases page](https://github.com/arvinokavindras
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `APexSetup.exe` | 3,159,040 bytes | `667454bf2080b0ce411bd148c4b89b6d20926d27b3c83a41fac7b2a90f0f0e9d` |
-| `APexPortable.exe` | 2,865,152 bytes | `9c3dc1c3ca89602e990bef5f4e4c79a45b910ef60719cf89094998567af0be81` |
+| `APexSetup.exe` | 3,147,264 bytes | `b6b05c31785b6780a7294f2eb925c5474ca4b51c266d7381961ece7ab3b94ea3` |
+| `APexPortable.exe` | 2,853,376 bytes | `a312d376b2edafa9ea87a976757dacf4c7c746a4bb15495a3f3f9a40f28829f3` |
+| `APexShell_0.0.1_amd64.deb` | 1,126,060 bytes | `4a0cc2f15411a52a0fc6288d8e9c7c98cedc0d98a48ab03dd52788954ca363f4` |
 
 In PowerShell, from the folder where you saved the file:
 
@@ -25,6 +26,15 @@ Get-FileHash .\APexSetup.exe -Algorithm SHA256
 ```
 
 The result must match the table above. If it does not, delete the file and download it again.
+
+On Linux, verify with `sha256sum` and install the Debian package:
+
+```bash
+sha256sum APexShell_0.0.1_amd64.deb
+sudo apt install ./APexShell_0.0.1_amd64.deb
+```
+
+See [LINUX.md](LINUX.md) for the apt repository setup.
 
 ## 3. Choose a build
 
@@ -72,7 +82,7 @@ Choose the data directory in this order:
 Example:
 
 ```powershell
-$env:APEX_HOME = "D:\APexData"
+$env:APEX_HOME = "C:\APexData"
 APex
 ```
 
