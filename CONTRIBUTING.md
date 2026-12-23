@@ -35,7 +35,7 @@ Not accepted:
 - No comments in source files. Keep code clear through naming and structure, and explain behavior in documentation instead.
 - Do not add metadata that identifies a contributor's machine, username, email, or build path to source files, binaries, or docs.
 - Keep the prompt frame: `┌───<cwd>───┤`, `├<input>`, `╰── v0.0.1 ──┤`.
-- Do not add an "Access granted" banner.
+- Do not add an "Access granted" banner. ( cuz it's corny )
 - Do not register `sudo`, `su`, `runas`, `elevate`, or `doas`.
 - Existing command names and aliases are part of the interface; rename only with a clear reason and update the docs.
 - Keep tests deterministic and offline. Unit tests must not touch real network targets or require administrator rights.
